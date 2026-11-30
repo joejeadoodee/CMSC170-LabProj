@@ -11,7 +11,7 @@ from data.dataloading import load_instance
 from data.sampling import sample_scenarios_systematic
 from algorithms.astar import Astar
 from algorithms.greedy import Greedy
-from tuning import evaluate_method, print_markdown_table
+from eval.tuning import evaluate_method, print_markdown_table
 
 TIE_BREAKERS = ["fifo", "high_g", "low_h"]
 HEURISTICS = ["octile", "euclidean", "manhattan"]

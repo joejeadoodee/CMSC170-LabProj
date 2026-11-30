@@ -94,18 +94,50 @@ def print_markdown_table(rows):
         "Algorithm",
         "Config",
         "Scale",
-        "Avg Suboptimality",
+        "Avg Suboptimality (cost/opt)",
         "Avg Time (ms)",
         "Avg States Expanded",
     ]
-    print("| " + " | ".join(headers) + " |")
-    print("| " + " | ".join(["---"] * len(headers)) + " |")
-    for r in rows:
-        print(
-            f"| {r['algorithm']} | {r['config']} | {r['scale']} | "
-            f"{r['avg_suboptimality']:.4f} | {r['avg_time_ms']:.3f} | {r['avg_expanded']:.1f} |"
-        )
 
+    formatted_rows = []
+    for r in rows:
+        subopt = r["avg_suboptimality"]
+        subopt_str = "N/A" if math.isinf(subopt) else f"{subopt:.4f}"
+        formatted_rows.append([
+            str(r["algorithm"]),
+            str(r["config"]),
+            str(r["scale"]),
+            subopt_str,
+            f"{r['avg_time_ms']:.3f}",
+            f"{r['avg_expanded']:.1f}",
+        ])
+
+    # Compute column widths across headers and data rows
+    col_widths = [
+        max(len(headers[i]), *(len(row[i]) for row in formatted_rows))
+        for i in range(len(headers))
+    ]
+
+    def format_line(cells):
+        padded = []
+        for i, cell in enumerate(cells):
+            # Left-align text columns (0, 1); right-align numeric columns (2..5)
+            if i < 2:
+                padded.append(cell.ljust(col_widths[i]))
+            else:
+                padded.append(cell.rjust(col_widths[i]))
+        return "| " + " | ".join(padded) + " |"
+
+    # Markdown alignment markers (:--- for text, ---: for numbers)
+    sep_cells = [
+        ":" + "-" * (col_widths[i] - 1) if i < 2 else "-" * (col_widths[i] - 1) + ":"
+        for i in range(len(headers))
+    ]
+
+    print(format_line(headers))
+    print("| " + " | ".join(sep_cells) + " |")
+    for row in formatted_rows:
+        print(format_line(row))
 
 if __name__ == "__main__":
     # Test heuristics
