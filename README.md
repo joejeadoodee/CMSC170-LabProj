@@ -3,14 +3,6 @@
 **Section:** W-3L  
 **Faculty-In-Charge:** Asst. Prof. Aldrin Joseph J. Hao  
 
-## Group ABCD Members
-* Joejean Alonzo
-* Jose Ephraim Busayong
-* Allen Gabriel Casuga
-* Karl Margueritte Dimatatac
-
----
-
 ## Project Description
 This repository contains from-scratch Python implementations and benchmark scripts for evaluating grid-based pathfinding across variable-corridor mazes (`maze512` corridor scales `1`, `2`, `4`, `8`, `16`, and `32`) from the Moving AI Lab 2D Pathfinding Benchmarks[cite: 2, 12, 14]. It compares **Breadth-First Search (BFS)**, **Dijkstra's Algorithm**, **Greedy Best-First Search**, and **A\* Search**—including heuristic functions (`octile`, `euclidean`, `manhattan`) and tie-breaking strategies (`fifo`, `high_g`, `low_h`)—measuring suboptimality ratio, execution time, and states expanded/explored.
 
@@ -76,9 +68,30 @@ To sweep heuristic functions and tie-breaking strategies for A* and Greedy acros
 python3 -m eval.run_tuning --scenarios 100
 ```
 ---
+## Group ABCD Members & Contribution Log
+
+- **Alonzo, Joejean**
+  - Implemented dijsktra's algorithm, runner scripts, and tuning
+  - Repository layout restructure and constantly updates README
+  - Final testing and execution workflow of final paper
+
+- **Busayong, Jose Ephraim**
+  - Implemented greedy algorithm
+  - ...
+
+- **Casuga, Allen Gabriel**
+  - Implemented bfs 
+  - ...
+
+- **Dimatatac, Karl Margueritte**
+  - Implemented a* 
+  - ...
+---
 ## Project Directory
-- [GitHub Page](https://joejeadoodee.github.io/Pathfinding-Across-Variable-Corridor-Mazes/) 
+- [Dataset](https://movingai.com/benchmarks/maze/index.html)
 - [Final Paper](https://example.com)
+- [GitHub Project Page](https://joejeadoodee.github.io/Pathfinding-Across-Variable-Corridor-Mazes/) 
+
 
 
 
