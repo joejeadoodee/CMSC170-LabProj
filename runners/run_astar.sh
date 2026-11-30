@@ -17,5 +17,5 @@ for size in "${SIZES[@]}"; do
         echo "Skipping scale $size: Files not found."
     fi
 done
-
+dg
 echo "Done"
