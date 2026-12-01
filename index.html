@@ -7,17 +7,19 @@
   <title>Pathfinding Across Variable-Corridor Mazes | Group ABCD</title>
   <style>
     :root {
-      --bg: #0b1020;
-      --surface: #121a2d;
-      --surface-light: #18233a;
-      --text: #edf2ff;
-      --muted: #aab6ce;
-      --accent: #7dd3fc;
-      --accent-strong: #38bdf8;
-      --border: rgba(180, 200, 230, 0.16);
-      --green: #86efac;
-      --orange: #fdba74;
-      --purple: #c4b5fd;
+      color-scheme: light;
+      --bg: #ffffff;
+      --surface: #f3f7ff;
+      --surface-light: #e3edff;
+      --text: #1e3a8a;
+      --muted: #3556a8;
+      --accent: #1d4ed8;
+      --accent-strong: #1e40af;
+      --border: #c7d8f8;
+      --blue-1: #1e3a8a;
+      --blue-2: #1d4ed8;
+      --blue-3: #2563eb;
+      --blue-4: #4f46e5;
       --radius: 16px;
       --content: 1080px;
     }
@@ -27,19 +29,16 @@
     body {
       margin: 0;
       color: var(--text);
-      background:
-        radial-gradient(circle at 85% 5%, rgba(56, 189, 248, 0.13), transparent 28rem),
-        radial-gradient(circle at 5% 30%, rgba(139, 92, 246, 0.10), transparent 26rem),
-        var(--bg);
+      background: var(--bg);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       line-height: 1.7;
     }
     a { color: var(--accent); }
-    a:hover { color: #bae6fd; }
+    a:hover { color: var(--accent-strong); }
     .container { width: min(var(--content), calc(100% - 40px)); margin: 0 auto; }
     .topbar {
       position: sticky; top: 0; z-index: 10;
-      background: rgba(11, 16, 32, 0.88);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
@@ -54,10 +53,10 @@
     .hero p { max-width: 760px; color: var(--muted); font-size: 1.1rem; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
     .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 17px; border-radius: 9px; text-decoration: none; font-weight: 750; border: 1px solid var(--border); }
-    .button.primary { color: #062033; background: var(--accent); border-color: var(--accent); }
-    .button.secondary { color: var(--text); background: rgba(255,255,255,.035); }
+    .button.primary { color: #ffffff; background: var(--accent); border-color: var(--accent); }
+    .button.secondary { color: var(--accent); background: var(--surface); }
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 46px; }
-    .stat { padding: 18px; background: rgba(18, 26, 45, .8); border: 1px solid var(--border); border-radius: 12px; }
+    .stat { padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
     .stat strong { display: block; color: var(--accent); font-size: 1.75rem; line-height: 1.2; }
     .stat span { color: var(--muted); font-size: .85rem; }
     main { padding-bottom: 60px; }
@@ -68,26 +67,27 @@
     h3 { margin: 0 0 8px; font-size: 1.12rem; }
     p { margin: 0 0 12px; }
     .muted { color: var(--muted); }
-    .panel { padding: 26px; background: linear-gradient(145deg, rgba(24,35,58,.94), rgba(18,26,45,.94)); border: 1px solid var(--border); border-radius: var(--radius); }
+    .panel { padding: 26px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .method { min-height: 205px; padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 13px; }
-    .method-number { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-bottom: 14px; border-radius: 9px; color: #071426; background: var(--accent); font-weight: 900; }
-    .method:nth-child(2) .method-number { background: var(--green); }
-    .method:nth-child(3) .method-number { background: var(--orange); }
-    .method:nth-child(4) .method-number { background: var(--purple); }
+    .method-number { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-bottom: 14px; border-radius: 9px; color: #ffffff; background: var(--blue-1); font-weight: 900; }
+    .method:nth-child(2) .method-number { background: var(--blue-2); }
+    .method:nth-child(3) .method-number { background: var(--blue-3); }
+    .method:nth-child(4) .method-number { background: var(--blue-4); }
     .tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
-    .tag-list li { padding: 5px 10px; color: #cbd5e1; background: rgba(148,163,184,.10); border: 1px solid var(--border); border-radius: 999px; font-size: .82rem; }
+    .tag-list li { padding: 5px 10px; color: var(--muted); background: var(--surface-light); border: 1px solid var(--border); border-radius: 999px; font-size: .82rem; }
     .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
-    .step { padding: 16px; background: rgba(255,255,255,.035); border: 1px solid var(--border); border-radius: 11px; }
+    .step { padding: 16px; background: #ffffff; border: 1px solid var(--border); border-radius: 11px; }
     .step b { display: block; margin-bottom: 5px; color: var(--accent); }
-    .note { margin-top: 18px; padding: 15px 17px; border-left: 3px solid var(--orange); background: rgba(251, 146, 60, .08); border-radius: 7px; color: #fed7aa; }
+    .note { margin-top: 18px; padding: 15px 17px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 7px; color: var(--text); }
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
     table { width: 100%; border-collapse: collapse; min-width: 620px; }
     th, td { padding: 13px 15px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { color: var(--accent); background: rgba(125, 211, 252, .07); font-size: .84rem; }
+    th { color: var(--accent); background: var(--surface-light); font-size: .84rem; }
     td { color: var(--muted); }
     tr:last-child td { border-bottom: 0; }
+    .table-wrap { background: #ffffff; }
     .milestone { display: grid; grid-template-columns: 130px 1fr; gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--border); }
     .milestone:last-child { border-bottom: 0; }
     .milestone-label { color: var(--accent); font-weight: 800; }
@@ -118,10 +118,12 @@
     #results .panel > p.muted + .fig-title { margin-top: 22px; }
     #results .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     #results td strong { color: var(--text); }
-    #results td code { color: #cbd5e1; font-size: .92em; }
+    #results td code { color: var(--muted); font-size: .92em; }
+    #results .pct { color: var(--muted); font-size: .88em; }
+    #results .table-note { margin: 10px 2px 0; font-size: .9rem; }
     #results .fig-single { max-width: 680px; margin-top: 16px; }
     #results figure { margin: 0; }
-    #results .fig { padding: 14px 14px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+    #results .fig { padding: 14px 14px 10px; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; }
     #results .fig figcaption { margin-bottom: 6px; color: var(--text); font-size: .92rem; font-weight: 700; }
     #results svg.chart { display: block; width: 100%; height: auto; }
     #results .chart .grid { stroke: var(--border); stroke-width: 1; }
@@ -130,17 +132,17 @@
     #results .chart .axl { fill: var(--muted); font-size: 15px; }
     #results .ln { stroke-width: 2.4; stroke-linejoin: round; }
     #results polyline.ln { fill: none; }
-    #results .s-bfs { stroke: var(--accent); fill: var(--accent); }
-    #results .s-dij { stroke: var(--green); fill: var(--green); }
-    #results .s-gr  { stroke: var(--orange); fill: var(--orange); }
-    #results .s-as  { stroke: var(--purple); fill: var(--purple); }
+    #results .s-bfs { stroke: #0284c7; fill: #0284c7; }
+    #results .s-dij { stroke: #1e3a8a; fill: #1e3a8a; }
+    #results .s-gr  { stroke: #4f46e5; fill: #4f46e5; }
+    #results .s-as  { stroke: #2563eb; fill: #2563eb; }
     #results .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; color: var(--muted); font-size: .82rem; }
     #results .legend span { display: inline-flex; align-items: center; gap: 6px; }
     #results .tuning-details > summary { cursor: pointer; padding: 10px 0; color: var(--accent); font-weight: 650; }
     #results .tuning-details > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
     #results .tuning-details[open] > summary { margin-bottom: 6px; }
     #results .tuning-details .table-wrap { max-height: 520px; overflow: auto; }
-    #results .tuning-details thead th { position: sticky; top: 0; background: #16233b; }
+    #results .tuning-details thead th { position: sticky; top: 0; background: var(--surface-light); }
     #results .finding-list { margin: 0; padding-left: 1.2rem; }
     #results .finding-list li { margin-bottom: 8px; }
     #results .finding-list strong { color: var(--text); }
@@ -170,6 +172,7 @@
       <div class="hero-actions">
         <a class="button primary" href="https://github.com/joejeadoodee/Pathfinding-Across-Variable-Corridor-Mazes" target="_blank" rel="noopener">View GitHub Repository</a>
         <a class="button secondary" href="https://movingai.com/benchmarks/maze/index.html" target="_blank" rel="noopener">Explore the Dataset</a>
+        <a class="button secondary" href="https://canva.link/zso2yc3nakg6ers" target="_blank" rel="noopener">View Presentation</a>
       </div>
       <div class="stats" aria-label="Project overview">
         <div class="stat"><strong>4</strong><span>Search algorithms</span></div>
@@ -287,7 +290,7 @@
     <section id="results">
       <div class="section-heading"><div class="eyebrow">05 · Results</div><h2>Benchmark comparison</h2></div>
       <div class="panel">
-        <p class="muted">Each value is an average over 100 sampled scenarios per corridor-width scale (seed 67), measured by the group on the <code>maze512-N-0</code> map of each scale. Bold marks the lowest value in a column (within each algorithm for the tuning summary).</p>
+        <p class="muted">Each value is an average over 100 sampled scenarios per corridor-width scale (seed 67), measured by the group on the <code>maze512-N-0</code> map of each scale. Bold marks the lowest value in each comparison: down each column in Figure 1, within each algorithm in Figure 3, and across each row in Figures 4 and 5.</p>
 
         <h3 class="fig-title">Figure 1. Average running time per algorithm, 100 sample scenarios, no tuning</h3>
         <div class="table-wrap "><table><thead><tr><th scope="col">Algorithm</th><th scope="col" class=num>Scale 1</th><th scope="col" class=num>Scale 2</th><th scope="col" class=num>Scale 4</th><th scope="col" class=num>Scale 8</th><th scope="col" class=num>Scale 16</th><th scope="col" class=num>Scale 32</th></tr></thead><tbody><tr><td>Dijkstra</td><td class="num">130.572 ms</td><td class="num">276.654 ms</td><td class="num">365.644 ms</td><td class="num">448.450 ms</td><td class="num">490.461 ms</td><td class="num">522.484 ms</td></tr><tr><td>A* (untuned)</td><td class="num">127.005 ms</td><td class="num">287.400 ms</td><td class="num">359.763 ms</td><td class="num">404.212 ms</td><td class="num">526.124 ms</td><td class="num">508.386 ms</td></tr><tr><td>Greedy (untuned)</td><td class="num"><strong>33.281 ms</strong></td><td class="num"><strong>135.496 ms</strong></td><td class="num"><strong>195.903 ms</strong></td><td class="num"><strong>235.994 ms</strong></td><td class="num">446.532 ms</td><td class="num"><strong>414.745 ms</strong></td></tr><tr><td>BFS</td><td class="num">128.453 ms</td><td class="num">253.352 ms</td><td class="num">309.163 ms</td><td class="num">399.700 ms</td><td class="num"><strong>434.899 ms</strong></td><td class="num">457.615 ms</td></tr></tbody></table></div>
@@ -302,9 +305,19 @@
         <h3 class="fig-title">Figure 3. Summary of A* and Greedy tuning (averaged across the six scales)</h3>
         <div class="table-wrap "><table><thead><tr><th scope="col">Algorithm</th><th scope="col">Config</th><th scope="col" class=num>Overall avg suboptimality</th><th scope="col" class=num>Overall avg time (ms)</th><th scope="col" class=num>Overall avg states expanded</th></tr></thead><tbody><tr><td>A*</td><td><code>manhattan+low_h</code> (inadmissible)</td><td class="num">1.000</td><td class="num">415.78</td><td class="num"><strong>97,801.4</strong></td></tr><tr><td>A*</td><td><code>octile+fifo</code></td><td class="num">1.000</td><td class="num"><strong>387.61</strong></td><td class="num">101,525.8</td></tr><tr><td>A*</td><td><code>octile+high_g</code></td><td class="num">1.000</td><td class="num">429.60</td><td class="num">101,367.1</td></tr><tr><td>A*</td><td><code>euclidean+low_h</code></td><td class="num">1.000</td><td class="num">393.34</td><td class="num">102,569.3</td></tr><tr><td>A*</td><td><code>octile+low_h</code></td><td class="num">1.000</td><td class="num">436.60</td><td class="num">101,367.1</td></tr><tr><td>Greedy</td><td><code>euclidean+fifo</code></td><td class="num">1.207</td><td class="num"><strong>299.10</strong></td><td class="num"><strong>53,205.9</strong></td></tr><tr><td>Greedy</td><td><code>octile+high_g</code></td><td class="num">1.207</td><td class="num">313.55</td><td class="num">53,317.1</td></tr><tr><td>Greedy</td><td><code>octile+fifo</code></td><td class="num">1.207</td><td class="num">309.18</td><td class="num">53,321.0</td></tr><tr><td>Greedy</td><td><code>octile+low_h</code></td><td class="num">1.207</td><td class="num">314.08</td><td class="num">53,321.0</td></tr><tr><td>Greedy</td><td><code>manhattan+fifo</code></td><td class="num">1.207</td><td class="num">322.35</td><td class="num">56,016.6</td></tr></tbody></table></div>
 
+        <h3 class="fig-title">Figure 4. Average execution time (ms) across corridor scales (1–32)</h3>
+        <div class="table-wrap "><table><thead><tr><th scope="col">Scale</th><th scope="col" class=num>BFS</th><th scope="col" class=num>Dijkstra</th><th scope="col" class=num>A*</th><th scope="col" class=num>Greedy</th></tr></thead><tbody><tr><td>1</td><td class="num">148.624</td><td class="num">129.398</td><td class="num">142.251</td><td class="num"><strong>39.296</strong></td></tr><tr><td>2</td><td class="num">268.654</td><td class="num">267.649</td><td class="num">313.237</td><td class="num"><strong>180.673</strong></td></tr><tr><td>4</td><td class="num">328.182</td><td class="num">341.244</td><td class="num">425.725</td><td class="num"><strong>250.308</strong></td></tr><tr><td>8</td><td class="num">419.231</td><td class="num">433.571</td><td class="num">478.800</td><td class="num"><strong>299.528</strong></td></tr><tr><td>16</td><td class="num"><strong>459.557</strong></td><td class="num">478.741</td><td class="num">612.415</td><td class="num">576.400</td></tr><tr><td>32</td><td class="num">547.842</td><td class="num"><strong>516.405</strong></td><td class="num">605.177</td><td class="num">535.075</td></tr></tbody></table></div>
+        <p class="muted table-note">A* and Greedy are shown with the octile heuristic and high-g tie-breaking, the same values as the <code>octile+high_g</code> rows of Figure 2. BFS and Dijkstra are unchanged from Figure 1, so differences between the two figures reflect run-to-run timing variation (up to about 20%, the largest being BFS at scale 32: 457.615 ms vs 547.842 ms).</p>
+
+        <h3 class="fig-title">Figure 5. Average states expanded and share of passable map explored across corridor scales (1–32)</h3>
+        <div class="table-wrap "><table><thead><tr><th scope="col">Scale</th><th scope="col" class=num>Passable cells</th><th scope="col" class=num>BFS</th><th scope="col" class=num>Dijkstra</th><th scope="col" class=num>A*</th><th scope="col" class=num>Greedy</th></tr></thead><tbody><tr><td>1</td><td class="num">131,071</td><td class="num">69,835.5 <span class="pct">(53.3%)</span></td><td class="num">69,836.9 <span class="pct">(53.3%)</span></td><td class="num">59,963.7 <span class="pct">(45.7%)</span></td><td class="num"><strong>17,466.9 <span class="pct">(13.3%)</span></strong></td></tr><tr><td>2</td><td class="num">174,524</td><td class="num">102,975.7 <span class="pct">(59.0%)</span></td><td class="num">102,993.6 <span class="pct">(59.0%)</span></td><td class="num">90,336.8 <span class="pct">(51.8%)</span></td><td class="num"><strong>37,803.8 <span class="pct">(21.7%)</span></strong></td></tr><tr><td>4</td><td class="num">209,263</td><td class="num">114,357.0 <span class="pct">(54.6%)</span></td><td class="num">114,374.1 <span class="pct">(54.7%)</span></td><td class="num">101,148.3 <span class="pct">(48.3%)</span></td><td class="num"><strong>45,603.3 <span class="pct">(21.8%)</span></strong></td></tr><tr><td>8</td><td class="num">232,931</td><td class="num">133,879.4 <span class="pct">(57.5%)</span></td><td class="num">134,024.7 <span class="pct">(57.5%)</span></td><td class="num">104,335.6 <span class="pct">(44.8%)</span></td><td class="num"><strong>49,492.9 <span class="pct">(21.2%)</span></strong></td></tr><tr><td>16</td><td class="num">246,016</td><td class="num">145,329.4 <span class="pct">(59.1%)</span></td><td class="num">145,619.1 <span class="pct">(59.2%)</span></td><td class="num">129,354.4 <span class="pct">(52.6%)</span></td><td class="num"><strong>89,202.7 <span class="pct">(36.3%)</span></strong></td></tr><tr><td>32</td><td class="num">253,840</td><td class="num">150,934.5 <span class="pct">(59.5%)</span></td><td class="num">150,995.8 <span class="pct">(59.5%)</span></td><td class="num">123,063.8 <span class="pct">(48.5%)</span></td><td class="num"><strong>80,333.1 <span class="pct">(31.6%)</span></strong></td></tr></tbody></table></div>
+        <p class="muted table-note">Percentages are the average states expanded divided by the number of passable cells in that scale's map. BFS counts every state it has discovered, including ones still waiting in its queue, while the other methods count states they expanded, so BFS counts are not measured in exactly the same way.</p>
+
         <h3 class="fig-title">Reading the tables</h3>
         <ul class="muted finding-list">
-          <li><strong>Running time.</strong> Greedy had the lowest average time at five of the six scales; BFS edged it out at scale 16 (434.899 ms vs 446.532 ms). Greedy's advantage over Dijkstra shrank from about 3.9× at scale 1 to about 1.1× at scale 16 and 1.3× at scale 32. Dijkstra, A*, and BFS were close to one another at scale 1.</li>
+          <li><strong>Running time, Figure 1.</strong> Greedy had the lowest average time at five of the six scales; BFS edged it out at scale 16 (434.899 ms vs 446.532 ms). Greedy's advantage over Dijkstra shrank from about 3.9× at scale 1 to about 1.1× at scale 16 and 1.3× at scale 32.</li>
+          <li><strong>Running time, Figure 4.</strong> Greedy was fastest at scales 1 to 8, BFS at scale 16, and Dijkstra at scale 32. At scales 16 and 32 Greedy was slower than Dijkstra (576.4 vs 478.7 ms and 535.1 vs 516.4 ms), and A* was the slowest of the four methods at five of the six scales. BFS and Dijkstra run identical code in Figures 1 and 4, yet their times differ by up to about 20% between the two, so small gaps in time are best read as ties.</li>
+          <li><strong>States expanded, Figure 5.</strong> Greedy expanded the fewest states at every scale, between 25% and 61% of the number Dijkstra expanded. A* expanded 11% to 22% fewer states than Dijkstra, and BFS and Dijkstra were within 0.2% of each other. Dijkstra explored 53% to 59% of the passable cells, depending on scale.</li>
           <li><strong>Path quality.</strong> A* returned a suboptimality ratio of 1.000 in every configuration and scale. Greedy's ratio was 1.000 at scale 1 and rose to 1.0665, 1.2022, 1.2847, and 1.3527 at scales 2 to 16, then 1.3357 at scale 32. It was identical across all five Greedy configurations.</li>
           <li><strong>Tie-breakers.</strong> For A* with the octile heuristic, FIFO, high-g, and low-h changed the number of states expanded by less than 0.6%. High-g and low-h expanded exactly the same number of states at every scale, so their time differences most likely reflect run-to-run variation rather than search effort.</li>
           <li><strong>Heuristics.</strong> Manhattan gave A* the fewest expanded states at every scale and still returned optimal-cost paths here, but it is inadmissible for eight-direction movement, so optimality is not guaranteed. Euclidean expanded slightly more states than octile at every scale. For Greedy, the heuristic changed the states expanded in both directions but never changed the path cost.</li>
@@ -331,8 +344,9 @@
     <section id="conclusion">
       <div class="section-heading"><div class="eyebrow">07 · Conclusion</div><h2>Comparing search strategies</h2></div>
       <div class="panel">
-        <p>This project establishes a common benchmark for comparing four from-scratch pathfinding algorithms on variable-corridor mazes. It also investigates how heuristic functions and tie-breaking strategies influence A* and Greedy Best-First Search.</p>
-        <p class="muted">The final conclusion should be completed after the benchmark results are inserted. It should state which methods performed best for the chosen metrics, how corridor width affected performance, and what the results suggest about informed and uninformed search.</p>
+        <p>The clearest result is the trade-off between path quality and search effort. A* returned shortest-cost paths in every configuration and at every corridor width. Greedy Best-First Search expanded far fewer states than any other method (about 25% of Dijkstra's at scale 1 and 37% to 61% at scales 2 to 32) and was the fastest method at the smaller scales, but its paths grew longer as corridors widened: optimal at scale 1, where each maze has a single route, then 1.07 times the shortest cost at scale 2, rising to 1.35 times at scale 16 and 1.34 times at scale 32. Its speed advantage also faded. In Figure 1 it was still about 10% and 26% faster than Dijkstra at scales 16 and 32, but in Figure 4 it was slower than Dijkstra at both, so in wide corridors it gave up path quality for little or no gain in speed.</p>
+        <p class="muted">Among the methods that guarantee the shortest path, A* expanded 11% to 22% fewer states than Dijkstra at every scale, but this did not make it faster. It was roughly level with Dijkstra in Figure 1 and the slowest of the four methods at five of six scales in Figure 4, likely because computing the heuristic and managing the priority queue cost about as much as the search they save. BFS and Dijkstra expanded almost the same number of states and had similar running times. BFS counts moves rather than cost, so unlike Dijkstra and A* it is not guaranteed to return the cheapest path when diagonal moves cost less than two straight ones.</p>
+        <p class="muted">Tuning mattered less than the choice of algorithm. Tie-breaking rules changed the number of states A* expanded by less than 0.6%, and Greedy's path cost was identical under all three heuristics. Manhattan gave A* the fewest expansions at every scale, but it is inadmissible for eight-direction movement, so it is not a safe default even where it stayed optimal here. Timing varied by up to about 20% between runs of identical code, so small time differences should be read as ties, and the deterministic state counts are the more reliable measure of search effort. In practice, A* with the octile heuristic and Dijkstra both guarantee the shortest path, with A* doing less search, while Greedy is attractive in the narrowest mazes, where it is much faster and near-optimal, and much less so in wide corridors. These conclusions come from one map per corridor width and should be confirmed on more maps and seeds.</p>
       </div>
     </section>
 
@@ -351,7 +365,7 @@
       <div class="grid-2">
         <div class="member"><strong>Joejean Alonzo</strong><p>Implemented Dijkstra's Algorithm, runner scripts, and tuning; worked on repository restructuring, documentation, final testing, and execution workflows.</p></div>
         <div class="member"><strong>Jose Ephraim Busayong</strong><p>Implemented Greedy Best-First Search and data loading; tested tuning configurations for Greedy and A*.</p></div>
-        <div class="member"><strong>Allen Gabriel R. Casuga</strong><p>Implemented BFS and data loading; applied the tuning implementation to Greedy and A*; worked on the GitHub Pages redesign.</p></div>
+        <div class="member"><strong>Allen Gabriel Casuga</strong><p>Implemented BFS and data loading; applied the tuning implementation to Greedy and A*; worked on the GitHub Pages redesign.</p></div>
         <div class="member"><strong>Karl Margueritte Dimatatac</strong><p>Implemented A*; created the repository and set up GitHub Pages deployment; coordinated milestone workflows and presentation slides.</p></div>
       </div>
     </section>
@@ -363,13 +377,13 @@
           <li><a href="https://movingai.com/benchmarks/maze/index.html" target="_blank" rel="noopener">Moving AI Lab 2D Pathfinding Benchmarks: Maze</a> — dataset source.</li>
           <li>CMSC 170: Introduction to Artificial Intelligence, Lab Project Guidelines, 1st Semester AY 2026–2027.</li>
           <li>Group ABCD source code and implementation details are available in the project repository.</li>
-          <li>AI assistance disclosure: ChatGPT was used to assist with reviewing the supplied project files and drafting this GitHub Pages HTML. The group should review the page and ensure that all submitted descriptions and results accurately reflect its work.</li>
+          <li>AI assistance disclosure: Gemini 4 Hydrogen was used to assist with the guidelines of doing the project (i.e., boilerplates, some parts of the code, debugging, bash-scripting for running the test, and etc.), brainstorming, guidelines on drafting the paper, and grammar. ChatGPT was used to assist with reviewing the supplied project files and drafting this GitHub Pages HTML.</li>
         </ul>
         <div class="links">
           <a href="https://github.com/joejeadoodee/Pathfinding-Across-Variable-Corridor-Mazes" target="_blank" rel="noopener">GitHub repository</a>
           <a href="https://movingai.com/benchmarks/maze/index.html" target="_blank" rel="noopener">Dataset source</a>
+          <a href="https://canva.link/zso2yc3nakg6ers" target="_blank" rel="noopener">Presentation slides</a>
         </div>
-        <p class="muted" style="margin-top:18px">Presentation slides and final paper: add the group's shareable links before the final submission.</p>
       </div>
     </section>
   </main>
