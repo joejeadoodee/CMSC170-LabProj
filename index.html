@@ -3,211 +3,339 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>[ABCD] CMSC 170 Lab Project</title>
+  <meta name="description" content="Group ABCD's CMSC 170 project comparing four search algorithms on variable-corridor mazes." />
+  <title>Pathfinding Across Variable-Corridor Mazes | Group ABCD</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --text: #1e293b;
-      --muted: #475569;
-      --accent: #2563eb;
-      --border: #e2e8f0;
+      --bg: #0b1020;
+      --surface: #121a2d;
+      --surface-light: #18233a;
+      --text: #edf2ff;
+      --muted: #aab6ce;
+      --accent: #7dd3fc;
+      --accent-strong: #38bdf8;
+      --border: rgba(180, 200, 230, 0.16);
+      --green: #86efac;
+      --orange: #fdba74;
+      --purple: #c4b5fd;
+      --radius: 16px;
+      --content: 1080px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
+      margin: 0;
       color: var(--text);
-      line-height: 1.6;
-      padding: 2rem 1rem;
+      background:
+        radial-gradient(circle at 85% 5%, rgba(56, 189, 248, 0.13), transparent 28rem),
+        radial-gradient(circle at 5% 30%, rgba(139, 92, 246, 0.10), transparent 26rem),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.7;
     }
-
-    .container {
-      max-width: 860px;
-      margin: 0 auto;
+    a { color: var(--accent); }
+    a:hover { color: #bae6fd; }
+    .container { width: min(var(--content), calc(100% - 40px)); margin: 0 auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(11, 16, 32, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
     }
-
-    header {
-      margin-bottom: 2rem;
-      padding-bottom: 1rem;
-      border-bottom: 2px solid var(--border);
+    .nav-wrap { min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { color: var(--text); text-decoration: none; font-weight: 800; letter-spacing: .04em; white-space: nowrap; }
+    nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px 17px; }
+    nav a { color: var(--muted); text-decoration: none; font-size: .88rem; font-weight: 600; }
+    nav a:hover { color: var(--accent); }
+    .hero { padding: 92px 0 76px; }
+    .eyebrow { color: var(--accent); font-size: .78rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { max-width: 850px; margin: 14px 0 20px; font-size: clamp(2.35rem, 6vw, 4.7rem); line-height: 1.08; letter-spacing: -.045em; }
+    .hero p { max-width: 760px; color: var(--muted); font-size: 1.1rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 17px; border-radius: 9px; text-decoration: none; font-weight: 750; border: 1px solid var(--border); }
+    .button.primary { color: #062033; background: var(--accent); border-color: var(--accent); }
+    .button.secondary { color: var(--text); background: rgba(255,255,255,.035); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 46px; }
+    .stat { padding: 18px; background: rgba(18, 26, 45, .8); border: 1px solid var(--border); border-radius: 12px; }
+    .stat strong { display: block; color: var(--accent); font-size: 1.75rem; line-height: 1.2; }
+    .stat span { color: var(--muted); font-size: .85rem; }
+    main { padding-bottom: 60px; }
+    section { margin: 28px 0; }
+    .section-heading { margin-bottom: 20px; }
+    .section-heading .eyebrow { margin-bottom: 5px; }
+    h2 { margin: 0; font-size: clamp(1.65rem, 3vw, 2.25rem); letter-spacing: -.025em; }
+    h3 { margin: 0 0 8px; font-size: 1.12rem; }
+    p { margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    .panel { padding: 26px; background: linear-gradient(145deg, rgba(24,35,58,.94), rgba(18,26,45,.94)); border: 1px solid var(--border); border-radius: var(--radius); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .method { min-height: 205px; padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 13px; }
+    .method-number { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-bottom: 14px; border-radius: 9px; color: #071426; background: var(--accent); font-weight: 900; }
+    .method:nth-child(2) .method-number { background: var(--green); }
+    .method:nth-child(3) .method-number { background: var(--orange); }
+    .method:nth-child(4) .method-number { background: var(--purple); }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+    .tag-list li { padding: 5px 10px; color: #cbd5e1; background: rgba(148,163,184,.10); border: 1px solid var(--border); border-radius: 999px; font-size: .82rem; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+    .step { padding: 16px; background: rgba(255,255,255,.035); border: 1px solid var(--border); border-radius: 11px; }
+    .step b { display: block; margin-bottom: 5px; color: var(--accent); }
+    .note { margin-top: 18px; padding: 15px 17px; border-left: 3px solid var(--orange); background: rgba(251, 146, 60, .08); border-radius: 7px; color: #fed7aa; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    th, td { padding: 13px 15px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--accent); background: rgba(125, 211, 252, .07); font-size: .84rem; }
+    td { color: var(--muted); }
+    tr:last-child td { border-bottom: 0; }
+    .milestone { display: grid; grid-template-columns: 130px 1fr; gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--border); }
+    .milestone:last-child { border-bottom: 0; }
+    .milestone-label { color: var(--accent); font-weight: 800; }
+    .member { padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+    .member strong { display: block; margin-bottom: 6px; }
+    .member p { color: var(--muted); font-size: .92rem; margin: 0; }
+    .links { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 12px; }
+    footer { padding: 28px 0 42px; border-top: 1px solid var(--border); color: var(--muted); font-size: .9rem; }
+    @media (max-width: 760px) {
+      .nav-wrap { align-items: flex-start; flex-direction: column; padding: 13px 0; gap: 8px; }
+      nav { justify-content: flex-start; }
+      .hero { padding: 65px 0 48px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: repeat(2, 1fr); }
     }
-
-    header h1 {
-      font-size: 1.875rem;
-      color: var(--accent);
-      margin-bottom: 0.5rem;
-    }
-
-    header p {
-      color: var(--muted);
-    }
-
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 2rem;
-    }
-
-    nav a {
-      text-decoration: none;
-      color: var(--accent);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 0.4rem 0.85rem;
-      border-radius: 6px;
-      font-size: 0.9rem;
-      font-weight: 500;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    nav a:hover {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.5rem;
-      margin-bottom: 1.5rem;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-    }
-
-    .card h2 {
-      font-size: 1.25rem;
-      margin-bottom: 0.75rem;
-      color: var(--text);
-    }
-
-    .card ul {
-      padding-left: 1.25rem;
-      margin-bottom: 1rem;
-    }
-
-    .card li {
-      margin-bottom: 0.35rem;
-    }
-
-    .report-details {
-      background: #f1f5f9;
-      border-left: 3px solid var(--accent);
-      padding: 0.85rem 1rem;
-      border-radius: 4px;
-      font-size: 0.925rem;
-      color: var(--muted);
-    }
-
-    .report-details p + p {
-      margin-top: 0.4rem;
-    }
-
-    footer {
-      margin-top: 2rem;
-      padding: 1rem 1.25rem;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      color: #1e40af;
+    @media (max-width: 460px) {
+      .container { width: min(100% - 28px, var(--content)); }
+      .stats { gap: 8px; }
+      .stat { padding: 13px; }
+      .stat strong { font-size: 1.45rem; }
+      .panel { padding: 19px; }
+      .milestone { grid-template-columns: 1fr; gap: 3px; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>[ABCD] CMSC 170 Lab Project — Milestones</h1>
-      <p>
-        Group ABCD Members
-        Joejean Alonzo
-        Jose Ephraim Busayong
-        Allen Gabriel Casuga
-        Karl Margueritte Dimatatac
-      </p>
-    </header>
-
-    <nav aria-label="Milestone navigation">
-      <a href="#milestone-1">Milestone 1</a>
-      <a href="#milestone-2">Milestone 2</a>
-      <a href="#milestone-3">Milestone 3</a>
-      <a href="#milestone-4">Milestone 4</a>
-    </nav>
-
-    <main>
-      <!-- Milestone 1 -->
-      <section id="milestone-1" class="card">
-        <h2>1. Milestone 1: Proposal and Setup</h2>
-        <ul>
-          <li>Group name, and members</li>
-          <li>Chosen dataset with source</li>
-          <li>The three or more methods you plan to compare</li>
-          <li>GitHub repository created with the instructor added as a collaborator</li>
-        </ul>
-        <div class="report-details">
-          <p><strong>What was done:</strong> Selected Dataset: Mazes with variable corridor width        </p>
-          <p><strong>Who did it:</strong> All Team Members</p>
-          <p><strong>Problems encountered:</strong> <!-- Issues & blockers --></p>
-        </div>
-      </section>
-
-      <!-- Milestone 2 -->
-      <section id="milestone-2" class="card">
-        <h2>2. Milestone 2: Data Preparation and Implementation</h2>
-        <ul>
-          <li>Data loading and preprocessing code, written from scratch</li>
-          <li>Train/test split or cross-validation plan, and chosen evaluation metrics</li>
-          <li>Working from-scratch implementations of at least two methods</li>
-          <li>Initial results on the dataset</li>
-        </ul>
-        <div class="report-details">
-          <p><strong>What was done:</strong> Working dataset reader and initial code for A* and Dijkstra algorithms</p>
-          <p><strong>Who did it:</strong> All Team Members</p>
-          <p><strong>Problems encountered:</strong> <!-- Issues & blockers --></p>
-        </div>
-      </section>
-
-      <!-- Milestone 3 -->
-      <section id="milestone-3" class="card">
-        <h2>3. Milestone 3: Comparison</h2>
-        <ul>
-          <li>Working from-scratch implementations of all methods</li>
-          <li>Your own implementation of the evaluation metrics</li>
-          <li>Comparison of all methods, with tables and graphs</li>
-        </ul>
-        <div class="report-details">
-          <p><strong>What was done:</strong> Working evaluation metrics program and initial code for Greedy and BFS algorithms</p>
-          <p><strong>Who did it:</strong> All Members</p>
-          <p><strong>Problems encountered:</strong> <!-- Issues & blockers --></p>
-        </div>
-      </section>
-
-      <!-- Milestone 4 -->
-      <section id="milestone-4" class="card">
-        <h2>4. Milestone 4: Full Results</h2>
-        <ul>
-          <li>All methods implemented and tuned</li>
-          <li>Complete comparison tables and figures</li>
-          <li>Complete GitHub project page</li>
-        </ul>
-        <div class="report-details">
-          <p><strong>What was done:</strong> Working tuning program and collated results. Started GitHub Pages.</p>
-          <p><strong>Who did it:</strong> All Team Members</p>
-          <p><strong>Problems encountered:</strong> <!-- Issues & blockers --></p>
-        </div>
-      </section>
-
-    </main>
-
-    <footer>
-    </footer>
+  <div class="topbar">
+    <div class="container nav-wrap">
+      <a class="brand" href="#home">GROUP ABCD</a>
+      <nav aria-label="Main navigation">
+        <a href="#problem">Problem</a>
+        <a href="#dataset">Dataset</a>
+        <a href="#methods">Methods</a>
+        <a href="#experiment">Experiment</a>
+        <a href="#results">Results</a>
+        <a href="#team">Team</a>
+      </nav>
+    </div>
   </div>
+
+  <header class="hero" id="home">
+    <div class="container">
+      <div class="eyebrow">CMSC 170 · Introduction to Artificial Intelligence · W-3L</div>
+      <h1>Pathfinding Across Variable-Corridor Mazes</h1>
+      <p>Search-Agent Strategies and Heuristic Tie-Breaking</p>
+      <p>How do different search strategies navigate mazes with changing corridor widths? This project compares four pathfinding algorithms and explores how heuristic choices and tie-breaking rules affect search performance.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="https://github.com/joejeadoodee/Pathfinding-Across-Variable-Corridor-Mazes" target="_blank" rel="noopener">View GitHub Repository</a>
+        <a class="button secondary" href="https://movingai.com/benchmarks/maze/index.html" target="_blank" rel="noopener">Explore the Dataset</a>
+      </div>
+      <div class="stats" aria-label="Project overview">
+        <div class="stat"><strong>4</strong><span>Search algorithms</span></div>
+        <div class="stat"><strong>6</strong><span>Corridor-width scales</span></div>
+        <div class="stat"><strong>512 × 512</strong><span>Grid dimensions</span></div>
+        <div class="stat"><strong>3 × 3</strong><span>Heuristics and tie-breakers</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="problem">
+      <div class="section-heading"><div class="eyebrow">01 · Problem</div><h2>Finding a path through a maze</h2></div>
+      <div class="panel">
+        <p>Pathfinding is the task of finding a valid route from a starting position to a goal position while avoiding blocked cells. In a grid maze, an agent must decide which neighboring cells to explore and in what order.</p>
+        <p class="muted">The project investigates how search strategies behave when the maze structure changes. In particular, the benchmark contains mazes with different corridor widths, which lets the group compare the algorithms under multiple map configurations.</p>
+        <h3>Project questions</h3>
+        <ul class="muted">
+          <li>How do BFS, Dijkstra's Algorithm, Greedy Best-First Search, and A* differ in path cost and search effort?</li>
+          <li>How does corridor width affect execution time and the number of explored states?</li>
+          <li>For A* and Greedy, how do heuristic functions and tie-breaking strategies affect the results?</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="dataset">
+      <div class="section-heading"><div class="eyebrow">02 · Dataset</div><h2>Moving AI maze benchmark</h2></div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>What the dataset contains</h3>
+          <p>The project uses the <a href="https://movingai.com/benchmarks/maze/index.html" target="_blank" rel="noopener">Moving AI Lab 2D Pathfinding Benchmarks</a>, specifically the <code>maze512</code> maps.</p>
+          <p class="muted">The repository includes map files and matching scenario files for corridor-width scales 1, 2, 4, 8, 16, and 32. The map files describe traversable and blocked cells; scenario files provide start and goal coordinates and a reference optimal path length.</p>
+          <ul class="tag-list"><li>Public benchmark</li><li>Grid-based maps</li><li>Start / goal scenarios</li><li>Octile movement</li></ul>
+        </div>
+        <div class="panel">
+          <h3>Map representation and preprocessing</h3>
+          <ul class="muted">
+            <li>Each map is represented as a 512 × 512 grid.</li>
+            <li>Passable symbols (<code>.</code>, <code>G</code>, <code>S</code>) are converted to 1; blocked symbols (<code>@</code>, <code>O</code>, <code>T</code>, <code>W</code>) are converted to 0.</li>
+            <li>Scenario entries are checked against map dimensions and whether the start and goal cells are passable.</li>
+            <li>Eight-direction movement is supported. Orthogonal moves cost 1 and diagonal moves cost √2.</li>
+            <li>Diagonal movement is disallowed when either adjacent orthogonal cell is blocked, preventing corner cutting.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="note">The uploaded project archive contains 60 map files and 60 matching scenario files across the six corridor-width scales. The scenario sampler selects a systematic sample for evaluation.</div>
+    </section>
+
+    <section id="methods">
+      <div class="section-heading"><div class="eyebrow">03 · Methods</div><h2>Four search algorithms</h2></div>
+      <div class="grid-2">
+        <article class="method">
+          <span class="method-number">1</span><h3>Breadth-First Search (BFS)</h3>
+          <p class="muted">Uses a first-in, first-out queue. It explores states in order of discovery, expanding the shallowest unvisited states first.</p>
+          <p class="muted">In this implementation, diagonal moves are allowed and their movement costs are accumulated. Because BFS prioritizes move depth rather than cumulative movement cost, its returned route is not guaranteed to have the minimum weighted path cost.</p>
+        </article>
+        <article class="method">
+          <span class="method-number">2</span><h3>Dijkstra's Algorithm</h3>
+          <p class="muted">Uses a priority queue ordered by the known cumulative path cost from the start. It expands the lowest-cost available state first.</p>
+          <p class="muted">This makes it suitable for finding a minimum-cost route when movement costs differ, such as orthogonal moves costing 1 and diagonal moves costing √2.</p>
+        </article>
+        <article class="method">
+          <span class="method-number">3</span><h3>Greedy Best-First Search</h3>
+          <p class="muted">Prioritizes the estimated distance from the current state to the goal, using the heuristic value <code>h</code>. It focuses on moving toward the goal rather than minimizing the path cost already travelled.</p>
+          <p class="muted">It can reach a goal quickly, but the resulting route is not guaranteed to be optimal.</p>
+        </article>
+        <article class="method">
+          <span class="method-number">4</span><h3>A* Search</h3>
+          <p class="muted">Prioritizes states using <code>f = g + h</code>, combining the known cost from the start (<code>g</code>) and the estimated remaining cost to the goal (<code>h</code>).</p>
+          <p class="muted">The heuristic guides the search while the accumulated path cost accounts for the route already taken.</p>
+        </article>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h3>Heuristics tested for A* and Greedy</h3>
+        <div class="grid-3">
+          <div><strong>Octile distance</strong><p class="muted">Accounts for straight and diagonal movement costs. It is suitable for an eight-direction grid with diagonal cost √2.</p></div>
+          <div><strong>Euclidean distance</strong><p class="muted">Measures the straight-line distance between the current cell and the goal.</p></div>
+          <div><strong>Manhattan distance</strong><p class="muted">Adds the absolute horizontal and vertical differences between the current cell and the goal.</p></div>
+        </div>
+        <h3 style="margin-top:20px">Tie-breaking strategies</h3>
+        <div class="grid-3">
+          <div><strong>FIFO</strong><p class="muted">Uses insertion order to decide between states with equal priority.</p></div>
+          <div><strong>High-g</strong><p class="muted">Prefers the state with the larger accumulated path cost when primary priorities tie.</p></div>
+          <div><strong>Low-h</strong><p class="muted">Prefers the state with the smaller heuristic value when primary priorities tie.</p></div>
+        </div>
+        <p class="muted" style="margin-top:16px">The tuning script evaluates tie-breakers with octile distance, then evaluates Euclidean and Manhattan variants with a fixed tie-breaker. In the current Greedy implementation, <code>low_h</code> does not distinguish equal-priority states because those states already have equal heuristic values.</p>
+      </div>
+    </section>
+
+    <section id="experiment">
+      <div class="section-heading"><div class="eyebrow">04 · Experimental setup</div><h2>How performance is compared</h2></div>
+      <div class="panel">
+        <p class="muted">The project evaluates the algorithms on the same maze benchmark and uses a systematic scenario sampler. The runner scripts use a target sample of 100 scenarios per corridor-width scale and a fixed random seed of 67.</p>
+        <div class="steps">
+          <div class="step"><b>01 · Load</b><span class="muted">Read each map and its scenario file.</span></div>
+          <div class="step"><b>02 · Validate</b><span class="muted">Keep scenarios with matching dimensions and valid, passable endpoints.</span></div>
+          <div class="step"><b>03 · Sample</b><span class="muted">Systematically select up to 100 scenarios using seed 67.</span></div>
+          <div class="step"><b>04 · Evaluate</b><span class="muted">Run each search method and calculate average metrics.</span></div>
+        </div>
+        <h3 style="margin-top:24px">Evaluation metrics</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Metric</th><th>What it measures</th><th>How to interpret it</th></tr></thead>
+            <tbody>
+              <tr><td>Suboptimality ratio</td><td>Returned path cost divided by the scenario's reference optimal length.</td><td>A value of 1 indicates an optimal-cost route; higher values indicate a more costly route.</td></tr>
+              <tr><td>Execution time</td><td>Elapsed search time, reported in milliseconds.</td><td>Lower values indicate faster execution for the tested instances.</td></tr>
+              <tr><td>States expanded</td><td>Number of states explored/expanded by the search implementation.</td><td>Lower values indicate less search effort, though this does not alone determine runtime.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="margin-top:15px">For the tuning sweep, A* and Greedy are tested across the three heuristics and three tie-breaking options using the configurations defined in <code>eval/run_tuning.py</code>. The script reports average suboptimality, average runtime, and average expanded states.</p>
+      </div>
+    </section>
+
+    <section id="results">
+      <div class="section-heading"><div class="eyebrow">05 · Results</div><h2>Benchmark comparison</h2></div>
+      <div class="panel">
+        <h3>Results data still needs to be added</h3>
+        <p class="muted">The uploaded repository includes the algorithm implementations, evaluation code, runner scripts, and tuning script. However, it does not include exported benchmark result tables or generated figures. Numerical values and charts are therefore not shown here rather than presenting unverified results.</p>
+        <p class="muted">After running the benchmark scripts, add the measured comparison tables and figures here. The key comparisons should cover all four algorithms across corridor-width scales 1, 2, 4, 8, 16, and 32, followed by the A* and Greedy heuristic/tie-breaker tuning results.</p>
+        <div class="table-wrap" style="margin-top:18px">
+          <table>
+            <thead><tr><th>Algorithm</th><th>Corridor scales</th><th>Suboptimality</th><th>Time (ms)</th><th>States expanded</th></tr></thead>
+            <tbody>
+              <tr><td>BFS</td><td>1, 2, 4, 8, 16, 32</td><td>Awaiting benchmark output</td><td>Awaiting benchmark output</td><td>Awaiting benchmark output</td></tr>
+              <tr><td>Dijkstra</td><td>1, 2, 4, 8, 16, 32</td><td>Awaiting benchmark output</td><td>Awaiting benchmark output</td><td>Awaiting benchmark output</td></tr>
+              <tr><td>Greedy Best-First</td><td>1, 2, 4, 8, 16, 32</td><td>Awaiting benchmark output</td><td>Awaiting benchmark output</td><td>Awaiting benchmark output</td></tr>
+              <tr><td>A*</td><td>1, 2, 4, 8, 16, 32</td><td>Awaiting benchmark output</td><td>Awaiting benchmark output</td><td>Awaiting benchmark output</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="discussion">
+      <div class="section-heading"><div class="eyebrow">06 · Discussion</div><h2>What the comparison can tell us</h2></div>
+      <div class="panel">
+        <p>The algorithms use different criteria to decide which state to explore next. BFS follows discovery order, Dijkstra prioritizes accumulated path cost, Greedy prioritizes estimated distance to the goal, and A* combines accumulated cost with a heuristic estimate.</p>
+        <p class="muted">These design differences create trade-offs between route quality and search effort. The measured results should be used to explain how those trade-offs change across corridor widths and tuning configurations.</p>
+        <h3>Implementation considerations and limitations</h3>
+        <ul class="muted">
+          <li>BFS uses a queue and does not prioritize weighted path cost, so it should not be treated as a guaranteed optimal-cost baseline for this diagonal, weighted movement model.</li>
+          <li>Greedy Best-First Search is guided by the heuristic alone and does not guarantee an optimal route.</li>
+          <li>Runtime measurements can vary with the machine and execution environment, so comparisons should be run under consistent conditions.</li>
+          <li>The tuning script samples scenarios and tests selected heuristic/tie-breaker combinations; its results should be interpreted within that experimental setup.</li>
+        </ul>
+        <p class="muted">A final discussion should connect these implementation details to the actual benchmark tables and plots, identify the strongest and weakest configurations, and explain any unexpected outcomes.</p>
+      </div>
+    </section>
+
+    <section id="conclusion">
+      <div class="section-heading"><div class="eyebrow">07 · Conclusion</div><h2>Comparing search strategies</h2></div>
+      <div class="panel">
+        <p>This project establishes a common benchmark for comparing four from-scratch pathfinding algorithms on variable-corridor mazes. It also investigates how heuristic functions and tie-breaking strategies influence A* and Greedy Best-First Search.</p>
+        <p class="muted">The final conclusion should be completed after the benchmark results are inserted. It should state which methods performed best for the chosen metrics, how corridor width affected performance, and what the results suggest about informed and uninformed search.</p>
+      </div>
+    </section>
+
+    <section id="milestones">
+      <div class="section-heading"><div class="eyebrow">08 · Project progress</div><h2>Milestones</h2></div>
+      <div class="panel">
+        <div class="milestone"><div class="milestone-label">Milestone 1</div><div><h3>Proposal and setup</h3><p class="muted">Selected the variable-corridor maze dataset, identified the group and project direction, and set up the GitHub repository.</p></div></div>
+        <div class="milestone"><div class="milestone-label">Milestone 2</div><div><h3>Data preparation and implementation</h3><p class="muted">Developed the dataset reader and initial implementations of A* and Dijkstra's Algorithm.</p></div></div>
+        <div class="milestone"><div class="milestone-label">Milestone 3</div><div><h3>Comparison</h3><p class="muted">Implemented the evaluation metrics and added the initial Greedy Best-First Search and BFS implementations.</p></div></div>
+        <div class="milestone"><div class="milestone-label">Milestone 4</div><div><h3>Full results</h3><p class="muted">Added the tuning program, collated results, and began the GitHub Pages project site.</p></div></div>
+      </div>
+    </section>
+
+    <section id="team">
+      <div class="section-heading"><div class="eyebrow">09 · The team</div><h2>Group ABCD</h2></div>
+      <div class="grid-2">
+        <div class="member"><strong>Joejean Alonzo</strong><p>Implemented Dijkstra's Algorithm, runner scripts, and tuning; worked on repository restructuring, documentation, final testing, and execution workflows.</p></div>
+        <div class="member"><strong>Jose Ephraim Busayong</strong><p>Implemented Greedy Best-First Search and data loading; tested tuning configurations for Greedy and A*.</p></div>
+        <div class="member"><strong>Allen Gabriel R. Casuga</strong><p>Implemented BFS and data loading; applied the tuning implementation to Greedy and A*; worked on the GitHub Pages redesign.</p></div>
+        <div class="member"><strong>Karl Margueritte Dimatatac</strong><p>Implemented A*; created the repository and set up GitHub Pages deployment; coordinated milestone workflows and presentation slides.</p></div>
+      </div>
+    </section>
+
+    <section id="references">
+      <div class="section-heading"><div class="eyebrow">10 · References and resources</div><h2>Project links</h2></div>
+      <div class="panel">
+        <ul class="muted">
+          <li><a href="https://movingai.com/benchmarks/maze/index.html" target="_blank" rel="noopener">Moving AI Lab 2D Pathfinding Benchmarks: Maze</a> — dataset source.</li>
+          <li>CMSC 170: Introduction to Artificial Intelligence, Lab Project Guidelines, 1st Semester AY 2026–2027.</li>
+          <li>Group ABCD source code and implementation details are available in the project repository.</li>
+          <li>AI assistance disclosure: ChatGPT was used to assist with reviewing the supplied project files and drafting this GitHub Pages HTML. The group should review the page and ensure that all submitted descriptions and results accurately reflect its work.</li>
+        </ul>
+        <div class="links">
+          <a href="https://github.com/joejeadoodee/Pathfinding-Across-Variable-Corridor-Mazes" target="_blank" rel="noopener">GitHub repository</a>
+          <a href="https://movingai.com/benchmarks/maze/index.html" target="_blank" rel="noopener">Dataset source</a>
+        </div>
+        <p class="muted" style="margin-top:18px">Presentation slides and final paper: add the group's shareable links before the final submission.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">Group ABCD · CMSC 170 · W-3L · 1st Semester, AY 2026–2027</div>
+  </footer>
 </body>
 </html>
