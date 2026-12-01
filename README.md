@@ -73,18 +73,25 @@ python3 -m eval.run_tuning --scenarios 100
 - **Alonzo, Joejean**
   - Implemented dijsktra's algorithm, runner scripts, and tuning
   - Repository layout restructure and constantly updates README
-  - Final testing and execution workflow of final paper
+  - Final testing and execution workflows of final paper
+  - Assisted in milestone 4 workflows 
 
 - **Busayong, Jose Ephraim**
-  - Implemented greedy algorithm
+  - Implemented Greedy algorithm and data loading
+  - Tested tuning for Greedy and A*
   - ...
 
 - **Casuga, Allen Gabriel**
-  - Implemented bfs 
+  - Implemented BFS, data loading, and applied the implemented tuning to Greedy and A*
+  - Final GitHub page redesign
   - ...
 
 - **Dimatatac, Karl Margueritte**
-  - Implemented a* 
+  - Implemented A*
+  - Created the repository (previous owner, transferred it to Alonzo later on)
+  - Setup deployment for GitHub page
+  - Oversees milestones workflows
+  - Presentation slides
   - ...
 ---
 ## Project Directory
