@@ -71,7 +71,7 @@ python3 -m eval.run_tuning --scenarios 100
 ## Group ABCD Members & Contribution Log
 
 - **Alonzo, Joejean**
-  - Implemented dijsktra's algorithm, runner scripts, and tuning
+  - Implemented Dijkstra's algorithm, runner scripts, and tuning
   - Repository layout restructure and constantly updates README
   - Final testing and execution workflows of final paper
   - Assisted in milestone 4 workflows 
