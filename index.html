@@ -145,6 +145,111 @@
     #results .finding-list, #discussion .finding-list { margin: 0 0 16px; padding-left: 1.2rem; }
     #results .finding-list li, #discussion .finding-list li { margin-bottom: 8px; }
     #results .finding-list strong, #discussion .finding-list strong { color: var(--text); }
+
+    #results .vis-grid-scales {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+    #results .scale-card {
+      padding: 16px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    #results .scale-card h4 {
+      margin: 0 0 12px;
+      font-size: 0.98rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    #results .algo-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    #results .algo-2x2 figure {
+      margin: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+    #results .algo-2x2 figcaption {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    #results .algo-2x2 img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 4px;
+      image-rendering: pixelated;
+    }
+    #results .algo-2x2 figure {
+  cursor: zoom-in;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  #results .algo-2x2 figure:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  dialog#img-lightbox {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    background: #ffffff;
+    color: var(--text);
+    max-width: min(92vw, 720px);
+    box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+  }
+  dialog#img-lightbox::backdrop {
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(4px);
+  }
+  .lightbox-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .lightbox-header strong {
+    font-size: 1rem;
+    color: var(--accent);
+  }
+  .lightbox-close {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .lightbox-close:hover {
+    background: var(--surface-light);
+  }
+  dialog#img-lightbox img {
+    display: block;
+    width: 100%;
+    max-height: 78vh;
+    object-fit: contain;
+    border-radius: 8px;
+    image-rendering: pixelated;
+  }
+    @media (max-width: 760px) {
+      #results .vis-grid-scales {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
@@ -317,7 +422,68 @@
         <div class="table-wrap"><table><thead><tr><th scope="col">Scale</th><th scope="col" class="num">Passable cells</th><th scope="col" class="num">BFS</th><th scope="col" class="num">Dijkstra</th><th scope="col" class="num">A*</th><th scope="col" class="num">Greedy</th></tr></thead><tbody><tr><td>1</td><td class="num">131,071</td><td class="num">69,835.5 <span class="pct">(53.3%)</span></td><td class="num">69,836.9 <span class="pct">(53.3%)</span></td><td class="num">59,963.7 <span class="pct">(45.7%)</span></td><td class="num"><strong>17,466.9 <span class="pct">(13.3%)</span></strong></td></tr><tr><td>2</td><td class="num">174,524</td><td class="num">102,975.7 <span class="pct">(59.0%)</span></td><td class="num">102,993.6 <span class="pct">(59.0%)</span></td><td class="num">90,336.8 <span class="pct">(51.8%)</span></td><td class="num"><strong>37,803.8 <span class="pct">(21.7%)</span></strong></td></tr><tr><td>4</td><td class="num">209,263</td><td class="num">114,357.0 <span class="pct">(54.6%)</span></td><td class="num">114,374.1 <span class="pct">(54.7%)</span></td><td class="num">101,148.3 <span class="pct">(48.3%)</span></td><td class="num"><strong>45,603.3 <span class="pct">(21.8%)</span></strong></td></tr><tr><td>8</td><td class="num">232,931</td><td class="num">133,879.4 <span class="pct">(57.5%)</span></td><td class="num">134,024.7 <span class="pct">(57.5%)</span></td><td class="num">104,335.6 <span class="pct">(44.8%)</span></td><td class="num"><strong>49,492.9 <span class="pct">(21.2%)</span></strong></td></tr><tr><td>16</td><td class="num">246,016</td><td class="num">145,329.4 <span class="pct">(59.1%)</span></td><td class="num">145,619.1 <span class="pct">(59.2%)</span></td><td class="num">129,354.4 <span class="pct">(52.6%)</span></td><td class="num"><strong>89,202.7 <span class="pct">(36.3%)</span></strong></td></tr><tr><td>32</td><td class="num">253,840</td><td class="num">150,934.5 <span class="pct">(59.5%)</span></td><td class="num">150,995.8 <span class="pct">(59.5%)</span></td><td class="num">123,063.8 <span class="pct">(48.5%)</span></td><td class="num"><strong>80,333.1 <span class="pct">(31.6%)</span></strong></td></tr></tbody></table></div>
         <div class="fig-single"><figure class="fig"><figcaption>Average states expanded vs. corridor scale (tuned octile+high_g)</figcaption><svg class="chart" viewBox="0 0 640 340" role="img" aria-label="Line chart of average states expanded by corridor scale for four algorithms" xmlns="http://www.w3.org/2000/svg"><line class="grid" x1="76" x2="620" y1="288.0" y2="288.0"/><text class="tick" x="68" y="292.0" text-anchor="end">0</text><line class="grid" x1="76" x2="620" y1="204.2" y2="204.2"/><text class="tick" x="68" y="208.2" text-anchor="end">50k</text><line class="grid" x1="76" x2="620" y1="120.5" y2="120.5"/><text class="tick" x="68" y="124.5" text-anchor="end">100k</text><line class="grid" x1="76" x2="620" y1="36.8" y2="36.8"/><text class="tick" x="68" y="40.8" text-anchor="end">150k</text><text class="tick" x="76.0" y="308" text-anchor="middle">1</text><text class="tick" x="184.8" y="308" text-anchor="middle">2</text><text class="tick" x="293.6" y="308" text-anchor="middle">4</text><text class="tick" x="402.4" y="308" text-anchor="middle">8</text><text class="tick" x="511.2" y="308" text-anchor="middle">16</text><text class="tick" x="620.0" y="308" text-anchor="middle">32</text><text class="axl" x="348.0" y="332" text-anchor="middle">Corridor scale (cells wide)</text><text class="axl" transform="translate(16 154.0) rotate(-90)" text-anchor="middle">States expanded</text><line class="axis" x1="76" x2="76" y1="20" y2="288"/><line class="axis" x1="76" x2="620" y1="288" y2="288"/><polyline class="ln s-dij" fill="none" points="76.0,171.0 184.8,115.5 293.6,96.4 402.4,63.5 511.2,44.1 620.0,35.1"/><circle class="s-dij mk" cx="76.0" cy="171.0" r="4.5"/><circle class="s-dij mk" cx="184.8" cy="115.5" r="4.5"/><circle class="s-dij mk" cx="293.6" cy="96.4" r="4.5"/><circle class="s-dij mk" cx="402.4" cy="63.5" r="4.5"/><circle class="s-dij mk" cx="511.2" cy="44.1" r="4.5"/><circle class="s-dij mk" cx="620.0" cy="35.1" r="4.5"/><polyline class="ln s-bfs" fill="none" stroke-dasharray="2 4" points="76.0,171.0 184.8,115.5 293.6,96.4 402.4,63.7 511.2,44.6 620.0,35.2"/><rect class="s-bfs mk" x="71.5" y="166.5" width="9.0" height="9.0"/><rect class="s-bfs mk" x="180.3" y="111.0" width="9.0" height="9.0"/><rect class="s-bfs mk" x="289.1" y="91.9" width="9.0" height="9.0"/><rect class="s-bfs mk" x="397.9" y="59.2" width="9.0" height="9.0"/><rect class="s-bfs mk" x="506.7" y="40.1" width="9.0" height="9.0"/><rect class="s-bfs mk" x="615.5" y="30.7" width="9.0" height="9.0"/><polyline class="ln s-as" fill="none" points="76.0,187.6 184.8,136.7 293.6,118.6 402.4,113.2 511.2,71.3 620.0,81.9"/><polygon class="s-as mk" points="76.0,181.6 82.0,187.6 76.0,193.6 70.0,187.6"/><polygon class="s-as mk" points="184.8,130.7 190.8,136.7 184.8,142.7 178.8,136.7"/><polygon class="s-as mk" points="293.6,112.6 299.6,118.6 293.6,124.6 287.6,118.6"/><polygon class="s-as mk" points="402.4,107.2 408.4,113.2 402.4,119.2 396.4,113.2"/><polygon class="s-as mk" points="511.2,65.3 517.2,71.3 511.2,77.3 505.2,71.3"/><polygon class="s-as mk" points="620.0,75.9 626.0,81.9 620.0,87.9 614.0,81.9"/><polyline class="ln s-gr" fill="none" stroke-dasharray="7 4" points="76.0,258.7 184.8,224.7 293.6,211.6 402.4,205.1 511.2,138.6 620.0,153.4"/><polygon class="s-gr mk" points="76.0,253.2 70.5,263.2 81.5,263.2"/><polygon class="s-gr mk" points="184.8,219.2 179.3,229.2 190.3,229.2"/><polygon class="s-gr mk" points="293.6,206.1 288.1,216.1 299.1,216.1"/><polygon class="s-gr mk" points="402.4,199.6 396.9,209.6 407.9,209.6"/><polygon class="s-gr mk" points="511.2,133.1 505.7,143.1 516.7,143.1"/><polygon class="s-gr mk" points="620.0,147.9 614.5,157.9 625.5,157.9"/></svg><div class="legend"><span><svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true"><line class="ln s-dij" x1="0" x2="30" y1="6" y2="6"/></svg>Dijkstra</span><span><svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true"><line class="ln s-bfs" x1="0" x2="30" y1="6" y2="6" stroke-dasharray="2 4"/></svg>BFS</span><span><svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true"><line class="ln s-as" x1="0" x2="30" y1="6" y2="6"/></svg>A*</span><span><svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true"><line class="ln s-gr" x1="0" x2="30" y1="6" y2="6" stroke-dasharray="7 4"/></svg>Greedy</span></div></figure></div>
         <p class="muted table-note">Percentages are the average states expanded divided by the number of passable cells in that scale's map. BFS counts every state it has discovered, including ones still waiting in its queue, while the other methods count states they expanded, so BFS counts are not measured in exactly the same way.</p>
+        <h3 class="fig-title">Figure 6. Visual comparison of explored states and final paths across corridor scales (1–32)</h3>        
+        <div class="vis-grid-scales">
+          <div class="scale-card">
+            <h4>Scale 1 · Scenario #11989</h4>
+            <div class="algo-2x2">
+              <figure><figcaption>Dijkstra</figcaption><img src="images/maze512-1-0.map_scen11989_dijkstra.png" alt="Scale 1 Dijkstra path visualization" loading="lazy" /></figure>
+              <figure><figcaption>BFS</figcaption><img src="images/maze512-1-0.map_scen11989_bfs.png" alt="Scale 1 BFS path visualization" loading="lazy" /></figure>
+              <figure><figcaption>Greedy</figcaption><img src="images/maze512-1-0.map_scen11989_greedy.png" alt="Scale 1 Greedy path visualization" loading="lazy" /></figure>
+              <figure><figcaption>A*</figcaption><img src="images/maze512-1-0.map_scen11989_astar.png" alt="Scale 1 A* path visualization" loading="lazy" /></figure>
+            </div>
+          </div>
 
+          <div class="scale-card">
+            <h4>Scale 2 · Scenario #12485</h4>
+            <div class="algo-2x2">
+              <figure><figcaption>Dijkstra</figcaption><img src="images/maze512-2-0.map_scen12485_dijkstra.png" alt="Scale 2 Dijkstra path visualization" loading="lazy" /></figure>
+              <figure><figcaption>BFS</figcaption><img src="images/maze512-2-0.map_scen12485_bfs.png" alt="Scale 2 BFS path visualization" loading="lazy" /></figure>
+              <figure><figcaption>Greedy</figcaption><img src="images/maze512-2-0.map_scen12485_greedy.png" alt="Scale 2 Greedy path visualization" loading="lazy" /></figure>
+              <figure><figcaption>A*</figcaption><img src="images/maze512-2-0.map_scen12485_astar.png" alt="Scale 2 A* path visualization" loading="lazy" /></figure>
+            </div>
+          </div>
+
+          <div class="scale-card">
+            <h4>Scale 4 · Scenario #10405</h4>
+            <div class="algo-2x2">
+              <figure><figcaption>Dijkstra</figcaption><img src="images/maze512-4-0.map_scen10405_dijkstra.png" alt="Scale 4 Dijkstra path visualization" loading="lazy" /></figure>
+              <figure><figcaption>BFS</figcaption><img src="images/maze512-4-0.map_scen10405_bfs.png" alt="Scale 4 BFS path visualization" loading="lazy" /></figure>
+              <figure><figcaption>Greedy</figcaption><img src="images/maze512-4-0.map_scen10405_greedy.png" alt="Scale 4 Greedy path visualization" loading="lazy" /></figure>
+              <figure><figcaption>A*</figcaption><img src="images/maze512-4-0.map_scen10405_astar.png" alt="Scale 4 A* path visualization" loading="lazy" /></figure>
+            </div>
+          </div>
+
+          <div class="scale-card">
+            <h4>Scale 8 · Scenario #6444</h4>
+            <div class="algo-2x2">
+              <figure><figcaption>Dijkstra</figcaption><img src="images/maze512-8-0.map_scen6444_dijkstra.png" alt="Scale 8 Dijkstra path visualization" loading="lazy" /></figure>
+              <figure><figcaption>BFS</figcaption><img src="images/maze512-8-0.map_scen6444_bfs.png" alt="Scale 8 BFS path visualization" loading="lazy" /></figure>
+              <figure><figcaption>Greedy</figcaption><img src="images/maze512-8-0.map_scen6444_greedy.png" alt="Scale 8 Greedy path visualization" loading="lazy" /></figure>
+              <figure><figcaption>A*</figcaption><img src="images/maze512-8-0.map_scen6444_astar.png" alt="Scale 8 A* path visualization" loading="lazy" /></figure>
+            </div>
+          </div>
+
+          <div class="scale-card">
+            <h4>Scale 16 · Scenario #9018</h4>
+            <div class="algo-2x2">
+              <figure><figcaption>Dijkstra</figcaption><img src="images/maze512-16-0.map_scen9018_dijkstra.png" alt="Scale 16 Dijkstra path visualization" loading="lazy" /></figure>
+              <figure><figcaption>BFS</figcaption><img src="images/maze512-16-0.map_scen9018_bfs.png" alt="Scale 16 BFS path visualization" loading="lazy" /></figure>
+              <figure><figcaption>Greedy</figcaption><img src="images/maze512-16-0.map_scen9018_greedy.png" alt="Scale 16 Greedy path visualization" loading="lazy" /></figure>
+              <figure><figcaption>A*</figcaption><img src="images/maze512-16-0.map_scen9018_astar.png" alt="Scale 16 A* path visualization" loading="lazy" /></figure>
+            </div>
+          </div>
+
+          <div class="scale-card">
+            <h4>Scale 32 · Scenario #6142</h4>
+            <div class="algo-2x2">
+              <figure><figcaption>Dijkstra</figcaption><img src="images/maze512-32-0.map_scen6142_dijkstra.png" alt="Scale 32 Dijkstra path visualization" loading="lazy" /></figure>
+              <figure><figcaption>BFS</figcaption><img src="images/maze512-32-0.map_scen6142_bfs.png" alt="Scale 32 BFS path visualization" loading="lazy" /></figure>
+              <figure><figcaption>Greedy</figcaption><img src="images/maze512-32-0.map_scen6142_greedy.png" alt="Scale 32 Greedy path visualization" loading="lazy" /></figure>
+              <figure><figcaption>A*</figcaption><img src="images/maze512-32-0.map_scen6142_astar.png" alt="Scale 32 A* path visualization" loading="lazy" /></figure>
+            </div>
+          </div>
+        </div>
         <h3 class="fig-title">Reading the tables</h3>
         <ul class="muted finding-list">
           <li><strong>Running time, Figure 1.</strong> Greedy had the lowest average time at five of the six scales; BFS edged it out at scale 16 (434.899 ms vs 446.532 ms). Greedy's advantage over Dijkstra shrank from about 3.9× at scale 1 to about 1.1× at scale 16 and 1.3× at scale 32.</li>
@@ -406,5 +572,49 @@
   <footer>
     <div class="container">Group ABCD · CMSC 170 · W-3L · 1st Semester, AY 2026–2027</div>
   </footer>
+  <dialog id="img-lightbox" aria-label="Zoomed pathfinding visualization">
+    <div class="lightbox-header">
+      <strong id="lightbox-caption"></strong>
+      <button type="button" class="lightbox-close" id="lightbox-close">Close (Esc)</button>
+    </div>
+    <img id="lightbox-img" src="" alt="" />
+  </dialog>
+  
+  <script>
+    (() => {
+      const lightbox = document.getElementById('img-lightbox');
+      const lbImg = document.getElementById('lightbox-img');
+      const lbCap = document.getElementById('lightbox-caption');
+      const closeBtn = document.getElementById('lightbox-close');
+  
+      document.querySelectorAll('#results .algo-2x2 figure').forEach((card) => {
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'button');
+  
+        const openZoom = () => {
+          const img = card.querySelector('img');
+          const algo = card.querySelector('figcaption')?.textContent || '';
+          const scale = card.closest('.scale-card')?.querySelector('h4')?.textContent || '';
+          lbImg.src = img.src;
+          lbImg.alt = img.alt;
+          lbCap.textContent = scale ? `${scale} — ${algo}` : algo;
+          lightbox.showModal();
+        };
+  
+        card.addEventListener('click', openZoom);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openZoom();
+          }
+        });
+      });
+  
+      closeBtn.addEventListener('click', () => lightbox.close());
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) lightbox.close();
+      });
+    })();
+  </script>
 </body>
 </html>
