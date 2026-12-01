@@ -1,3 +1,9 @@
+"""
+    A* Search Algorithm for Maze Pathfinding
+
+    from Group ABCD W-3L by Karl Margueritte Dimatatac
+"""
+
 import heapq
 from typing import Dict, List, Set, Tuple
 from data.dataloading import GridMap, Scenario
@@ -8,7 +14,7 @@ def Astar(
     grid: GridMap,
     scenario: Scenario,
     heuristic: str = "octile",
-    tie_breaker: str = "low_h",
+    tie_breaker: str = "high_h",
 ) -> Tuple[List[Tuple[int, int]], float, Set[Tuple[int, int]]]:
     """A* search.
 

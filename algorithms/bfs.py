@@ -24,16 +24,18 @@ def BFS(grid, scenario):
     openList = deque()
     openList.append(start_node)
     visited = {(start_x, start_y)}
+    closed_set = set()
 
     # counter for the number of states expanded
     expanded_states = 0
 
     while len(openList) > 0:
         currNode = openList.popleft()
+        curr_pos = (currNode.x, currNode.y)
         expanded_states += 1  # inc when a state is evaluated
 
         # goal check
-        if (currNode.x, currNode.y) == (goal_x, goal_y):
+        if curr_pos == (goal_x, goal_y):
             path = []
             curr = currNode
             while curr:
@@ -41,7 +43,9 @@ def BFS(grid, scenario):
                 curr = curr.parent
             path.reverse()
             # return path, total cost, and the explored coordinates
-            return path, currNode.g, list(visited)
+            return path, currNode.g, closed_set
+
+        closed_set.add(curr_pos)
 
         for nx, ny, step_cost in grid.neighbors(currNode.x, currNode.y):
             if (nx, ny) not in visited:
@@ -49,4 +53,4 @@ def BFS(grid, scenario):
                 nextNode = Node(nx, ny, g=currNode.g + step_cost, parent=currNode)
                 openList.append(nextNode)
 
-    return None, 0, list(visited)
+    return [], float("inf"), closed_set

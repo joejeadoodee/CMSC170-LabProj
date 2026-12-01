@@ -1,3 +1,9 @@
+"""
+    Greedy Search Algorithm for Maze Pathfinding
+
+    from Group ABCD W-3L by Jose Ephraim Busayong
+"""
+
 import heapq
 import math
 from typing import Dict, List, Tuple, Set
@@ -9,7 +15,7 @@ def Greedy(
     grid: GridMap,
     scenario: Scenario,
     heuristic: str = "octile",
-    tie_breaker: str = "fifo",
+    tie_breaker: str = "high_g",
 ) -> Tuple[List[Tuple[int, int]], float, Set[Tuple[int, int]]]:
     """Greedy best-first search (priority = h only).
 

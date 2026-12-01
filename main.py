@@ -1,4 +1,5 @@
 import argparse
+import csv
 import os
 import time
 from eval.visuals import visualize_search
@@ -16,8 +17,39 @@ ALGO_REGISTRY = {
     "greedy": ("Greedy", Greedy),
 }
 
+CSV_HEADERS = [
+    "Map",
+    "Scale",
+    "Algorithm",
+    "Num_Scenarios",
+    "Avg_Suboptimality",
+    "Avg_Time_ms",
+    "Avg_States_Expanded",
+    "Pct_Passable_Explored",
+]
 
-def run_on_instance(map_file: str, scenario_file: str, selected_algos: dict) -> None:
+
+def extract_scale(map_name: str) -> str:
+    """Extract corridor scale from map names like 'maze512-32-0.map'."""
+    parts = map_name.replace(".map", "").split("-")
+    return parts[1] if len(parts) >= 2 else "unknown"
+
+
+def append_summary_csv(csv_path: str, row: list) -> None:
+    file_exists = os.path.isfile(csv_path)
+    with open(csv_path, mode="a", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        if not file_exists:
+            writer.writerow(CSV_HEADERS)
+        writer.writerow(row)
+
+
+def run_on_instance(
+    map_file: str,
+    scenario_file: str,
+    selected_algos: dict,
+    csv_path: str | None = None,
+) -> None:
     print(f"Loading instance from {map_file} and {scenario_file}...")
     grid, scenarios = load_instance(map_file, scenario_file)
 
@@ -29,9 +61,16 @@ def run_on_instance(map_file: str, scenario_file: str, selected_algos: dict) -> 
     print(f"Sampled {len(test_cases)} scenarios across buckets.\n")
 
     os.makedirs("images", exist_ok=True)
+    total_passable = grid.num_passable()
+    scale = extract_scale(grid.name)
 
     for algo_name, search_fn in selected_algos.items():
         print(f"=== Running {algo_name} ===")
+
+        # Untimed warm-up run on the first sampled scenario to avoid cold-cache skew
+        if test_cases:
+            search_fn(grid, test_cases[0][1])
+
         total_ratio = 0.0
         valid_ratios = 0
         total_time = 0.0
@@ -63,12 +102,30 @@ def run_on_instance(map_file: str, scenario_file: str, selected_algos: dict) -> 
                 )
 
         avg_ratio = (total_ratio / valid_ratios) if valid_ratios else float("inf")
-        avg_time_ms = (total_time / len(test_cases)) * 1000
+        avg_time_ms = (total_time / len(test_cases)) * 1000.0
         avg_expanded = total_expanded / len(test_cases)
+        pct_explored = (avg_expanded / total_passable * 100.0) if total_passable > 0 else 0.0
+
         print(
             f"\n[{algo_name} Summary] Avg Suboptimality (cost/opt): {avg_ratio:.4f} | "
-            f"Avg Time: {avg_time_ms:.3f} ms | Avg Expanded: {avg_expanded:.1f}\n"
+            f"Avg Time: {avg_time_ms:.3f} ms | Avg Expanded: {avg_expanded:.1f} "
+            f"({pct_explored:.2f}% of passable)\n"
         )
+
+        if csv_path:
+            append_summary_csv(
+                csv_path,
+                [
+                    grid.name,
+                    scale,
+                    algo_name,
+                    len(test_cases),
+                    f"{avg_ratio:.4f}",
+                    f"{avg_time_ms:.3f}",
+                    f"{avg_expanded:.1f}",
+                    f"{pct_explored:.2f}",
+                ],
+            )
 
 
 def main():
@@ -80,6 +137,11 @@ def main():
         choices=["all", "dijkstra", "bfs", "astar", "greedy"],
         default="all",
         help="Algorithm to run (default: all)",
+    )
+    parser.add_argument(
+        "--csv",
+        default="results_summary.csv",
+        help="Path to output CSV summary file (default: results_summary.csv)",
     )
     args = parser.parse_args()
 
@@ -93,7 +155,7 @@ def main():
         selected_algos = {display_name: fn}
 
     if args.map_file and args.scenario_file:
-        run_on_instance(args.map_file, args.scenario_file, selected_algos)
+        run_on_instance(args.map_file, args.scenario_file, selected_algos, csv_path=args.csv)
         return
 
     corr_widths = [1, 2, 4, 8, 16, 32]
@@ -101,13 +163,15 @@ def main():
         filespec = f"{w}-0"
         map_file = f"maze-map/maze512-{filespec}.map"
         scenario_file = f"maze-scen/maze512-{filespec}.map.scen"
-        run_on_instance(map_file, scenario_file, selected_algos)
+        run_on_instance(map_file, scenario_file, selected_algos, csv_path=args.csv)
 
 
 def print_run_metrics(grid, scenarios, scenario_num, scenario_sample, cost, states_expanded=None, runtime=0.0):
     max_problem_length = max((s.optimal_length for s in scenarios), default=0.0)
     total_map_states = grid.num_passable()
     subopt = (cost / scenario_sample.optimal_length) if scenario_sample.optimal_length > 0 else float("inf")
+    expanded_count = len(states_expanded) if states_expanded else 0
+    pct_explored = (expanded_count / total_map_states * 100.0) if total_map_states > 0 else 0.0
 
     print("\n--- Dataset and Search Metrics ---")
     print(f"Map Name: {grid.name}")
@@ -119,7 +183,7 @@ def print_run_metrics(grid, scenarios, scenario_num, scenario_sample, cost, stat
     print(f"Max Problem Length (Optimal): {max_problem_length:.2f}")
     print(f"Suboptimality Ratio (cost/opt): {subopt:.5f}")
     print(f"Total Valid States in Map: {total_map_states}")
-    print(f"States Expanded by Search: {len(states_expanded) if states_expanded else 0}")
+    print(f"States Expanded by Search: {expanded_count} ({pct_explored:.2f}%)")
     print(f"Run Time: {runtime:.6f} s\n")
 
 

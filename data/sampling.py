@@ -9,7 +9,7 @@ def sample_scenarios_systematic(
     seed: int = 67,
 ) -> List[Tuple[int, Scenario]]:
     
-    # 1. Filter out trivial start == goal cases while keeping original 0-based indices
+    # filter out trivial start == goal cases while keeping original 0-based indices
     valid_scenarios: List[Tuple[int, Scenario]] = [
         (idx, scen) for idx, scen in enumerate(scenarios) if scen.optimal_length > 0
     ]
@@ -18,20 +18,20 @@ def sample_scenarios_systematic(
     if total_valid <= target_count:
         return valid_scenarios
 
-    # 2. Compute rounded step size k = round(N / 100)
+    # compute rounded step size k = round(N / 100)
     k = max(1, round(total_valid / target_count))
 
-    # 3. Pick a random starting offset within the first interval [0, k - 1]
+    # pick a random starting offset within the first interval [0, k - 1]
     rng = random.Random(seed)
     start_offset = rng.randint(0, k - 1)
 
-    # 4. Step through the dataset every k-th scenario
+    # step through the dataset every k-th scenario
     sampled = [
         valid_scenarios[i]
         for i in range(start_offset, total_valid, k)
     ][:target_count]
 
-    # 5. If rounding k upward left fewer than 200 items, top up evenly from remaining indices
+    # if rounding k upward left fewer than 200 items, top up evenly from remaining indices
     if len(sampled) < target_count:
         sampled_indices = {idx for idx, _ in sampled}
         remaining = [item for item in valid_scenarios if item[0] not in sampled_indices]
