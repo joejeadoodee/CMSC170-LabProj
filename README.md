@@ -97,7 +97,8 @@ python3 -m eval.run_tuning --scenarios 100
 ## Project Directory
 - [Dataset](https://movingai.com/benchmarks/maze/index.html)
 - [Final Paper](https://example.com)
-- [GitHub Project Page](https://joejeadoodee.github.io/Pathfinding-Across-Variable-Corridor-Mazes/) 
+- [GitHub Project Page](https://joejeadoodee.github.io/Pathfinding-Across-Variable-Corridor-Mazes/)
+- [Slide Deck](https://canva.link/zso2yc3nakg6ers)
 
 
 
