@@ -77,18 +77,23 @@ python3 -m eval.run_tuning --scenarios 100
   - Assisted in milestone 4 workflows 
 
 - **Busayong, Jose Ephraim**
-  - Implemented Greedy algorithm and data loading
+  - Implemented Greedy algorithm
+  - Implemented data loading 
   - Tested tuning for Greedy and A*
   - ...
 
 - **Casuga, Allen Gabriel**
-  - Implemented BFS, data loading, and applied the implemented tuning to Greedy and A*
+  - Implemented BFS
+  - Implemented data loading 
+  - Applied the implemented tuning to Greedy and A*
   - Final GitHub page redesign
   - ...
 
 - **Dimatatac, Karl Margueritte**
   - Implemented A*
   - Created the repository (previous owner, transferred it to Alonzo later on)
+  - Implemented the systematic sampling method for scenario selection; 
+  - Implemented CSV and visuals generator using Matplotlib;
   - Setup deployment for GitHub page
   - Oversees milestones workflows
   - Presentation slides
