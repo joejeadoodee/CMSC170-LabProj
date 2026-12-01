@@ -79,12 +79,10 @@ python3 -m eval.run_tuning --scenarios 100
 - **Busayong, Jose Ephraim**
   - Implemented Greedy algorithm and data loading
   - Tested tuning for Greedy and A*
-  - ...
 
 - **Casuga, Allen Gabriel**
   - Implemented BFS, data loading, and applied the implemented tuning to Greedy and A*
   - Final GitHub page redesign
-  - ...
 
 - **Dimatatac, Karl Margueritte**
   - Implemented A*
@@ -92,7 +90,6 @@ python3 -m eval.run_tuning --scenarios 100
   - Setup deployment for GitHub page
   - Oversees milestones workflows
   - Presentation slides
-  - ...
 ---
 ## Project Directory
 - [Dataset](https://movingai.com/benchmarks/maze/index.html)
