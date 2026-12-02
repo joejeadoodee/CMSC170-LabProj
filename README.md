@@ -93,9 +93,9 @@ python3 -m eval.run_tuning --scenarios 100
 ---
 ## Project Directory
 - [Dataset](https://movingai.com/benchmarks/maze/index.html)
-- [Final Paper]([https://example.com](https://github.com/joejeadoodee/Pathfinding-Across-Variable-Corridor-Mazes/blob/main/docs/[ABCD]%20CMSC%20170_%20Pathfinding%20Across%20Variable-Corridor%20Mazes_%20%20Search-Agent%20Strategies%20and%20Heuristic%20Tie-Breaking.pdf))
+- [Final Paper](https://github.com/joejeadoodee/Pathfinding-Across-Variable-Corridor-Mazes/blob/main/docs/[ABCD]%20CMSC%20170_%20Pathfinding%20Across%20Variable-Corridor%20Mazes_%20%20Search-Agent%20Strategies%20and%20Heuristic%20Tie-Breaking.pdf)
 - [GitHub Project Page](https://joejeadoodee.github.io/Pathfinding-Across-Variable-Corridor-Mazes/)
-- [Slide Deck]([https://canva.link/zso2yc3nakg6ers](https://canva.link/cmsc-170-lab-project))
+- [Slide Deck](https://canva.link/zso2yc3nakg6ers)
 
 
 
